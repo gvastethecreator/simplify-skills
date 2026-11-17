@@ -45,6 +45,7 @@ For each candidate, ask: **Which plausible product failure does this detect, and
 ## 4. Verify once and report the limits
 
 - Review existing coverage before choosing final checks. Run the smallest retained selection that observes the changed test setup and preserved behavior; check test discovery when files, names, or filters changed. Zero selected tests is not a pass.
+- List without running to compare discovery before and after: `vitest list` (`--filesOnly`), `jest --listTests`, `pytest --collect-only -q`, `go test -list . ./...`, `cargo test -- --list`, `cargo nextest list`, `playwright test --list`. Go and Cargo filters that match nothing still exit 0, so compare the listed names, not the exit code.
 - Use the full suite only for an explicit request, a mandatory gate, or a shared setup/runner change whose effects cannot be bounded. Reuse valid results; rerun only checks invalidated by a repair. Do not add coverage, mutation testing, shuffling, stress loops, or repeated benchmarks by default.
 - Compare removed/retained behavior and setup complexity. Report counts when readily available. Claim a runtime gain only from comparable commands and environments; fewer tests alone is not timing evidence.
 - Inspect the changed path for orphaned references and accidental coverage gaps. Report what was removed or simplified, what still protects the behavior, checks run or skipped, and any retained uncertainty.

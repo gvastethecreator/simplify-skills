@@ -1,6 +1,6 @@
 ---
 name: simplify-ci
-description: "CI reduction: prune overlapping jobs, matrices, extra runtimes, and heavy GitHub Actions so every project keeps the lightest required pipeline, or audit-only with grouped findings and an ordered plan. Use for bloated workflows, slow checks, duplicate lint/test/build jobs, CI audits, or when adding CI."
+description: "CI reduction: prune overlapping jobs, matrices, extra runtimes, and heavy GitHub Actions down to the lightest required pipeline, or audit-only with grouped findings and an ordered plan. Use for bloated workflows, slow checks, duplicate lint/test/build jobs, CI audits, or when adding CI."
 ---
 
 # Simplify CI
@@ -30,6 +30,7 @@ Start from nothing, then add only a required gate.
 
 - Inspect Git state, owner, visibility, Actions enabled state, workflow files, required status checks, branch protection/rulesets, and the local commands those jobs run. Reuse known GitHub reads.
 - For GitHub settings, use the authenticated `gh` CLI or available GitHub tools. Read the repository owner and visibility, `repos/<owner>/<repo>/actions/permissions`, and the default branch's required checks/rulesets. Keep Actions disabled on private personal repositories unless enabling is requested. Settings writes need task authority; after an authorized change, read back the effective state. Identify the minimum token and workflow permissions needed by the retained job. Change permissions only within authorized scope; never print credentials.
+- Read-only `gh` calls for the contract: `gh api repos/<owner>/<repo>/branches/<branch>/protection/required_status_checks` (404 means no classic protection), `gh api repos/<owner>/<repo>/rules/branches/<branch>` for rulesets, `gh run list --workflow <file> --limit 20 --json databaseId,conclusion,createdAt,updatedAt`, and `gh run view <id> --json jobs` for per-job start and end times.
 - Map each job to the product failure it claims to catch and to the local command it duplicates. Use existing run logs and timings first. Do not start a full remote matrix to obtain a baseline.
 - Separate required merge/release gates from habitual jobs, path-unfiltered runs, and template leftovers.
 - Done: required gates, overlapping work, and the bounded target are clear.
@@ -49,6 +50,12 @@ For each job or step, ask: **Which plausible product failure does this catch, an
 
 - Preserve unrelated work and production behavior. Align workflow YAML and matching docs with authorized required-check changes. Remove unused workflow cache references, service containers, and setup steps; identify unused secrets for separately authorized remote removal.
 - Remove redundant jobs instead of keeping dead paths behind `if` filters. Deleting an entire workflow file requires explicit authority. Path filters can prevent unrelated packages from paying a full install.
+- Required-check traps (GitHub docs, checked 2026-11-17):
+  - A workflow skipped by `paths`, `branches`, or a commit-message skip leaves its required checks `Pending` ("Waiting for status to be reported") and blocks the merge. Do not put trigger path filters on a workflow that owns a required check. A job skipped by its `if:` reports success instead.
+  - A job that `needs:` a failed job is skipped and may not block the merge. A required aggregate job over `needs:` uses `if: always()` and fails when any needed result is not `success`.
+  - Matrix job checks are named with their values, for example `test (ubuntu-latest, 22)`. Collapsing or renaming a matrix renames the check, so update the required-check list in the same change.
+  - A merge queue needs the `merge_group` trigger on workflows that own required checks.
+- `concurrency: { group: ${{ github.workflow }}-${{ github.ref }}, cancel-in-progress: true }` cancels superseded runs on the same branch. Skip it for release or deploy workflows that must finish.
 - Do not add a runner, coverage service, matrix, reusable workflow, or composite action to make this cleanup possible. Changing branch-protection required checks needs that scope.
 - Stop when further cuts would lose a required unique gate or add machinery.
 - Done: the diff removes queued work and preserves each retained gate.
