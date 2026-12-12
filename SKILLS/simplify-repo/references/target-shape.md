@@ -23,6 +23,8 @@ KISS wins ties. Use DRY and SOLID only when they make the code easier to read an
 - **Interface segregation:** remove members no caller uses before you split anything.
 - **Liskov:** subclasses that throw "not supported" signal the wrong hierarchy; prefer composition or a plain function.
 
+- **Dependency direction:** pieces that change together live together; pieces that change for different reasons are not tied; each module depends only on code that changes less often than it does.
+
 When a principle and simplicity disagree, choose simplicity and say why in the finding.
 
 ## Public Interface

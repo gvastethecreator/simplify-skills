@@ -121,11 +121,27 @@ Check the supported-version policy, release notes, telemetry, and stored data be
 - Error taxonomies that only rename low-level failures
 - Logging wrappers where shell redirection or one script suffices
 
+## Coupling
+
+Ask of each pair of pieces: should these change together? Use git co-change (`git log --name-only` over the area) as evidence of what really changes together and how often.
+
+- **Hidden links:** copies of a value or rule with nothing tying them; a module that reads a global or file another module sets; one feature spread across layer folders so every change touches all of them; a call order or convention callers must just know.
+- **Needless links:** callers that reach into internals; stable code that imports more volatile code; a general function with a parameter only one workflow understands; a shallow module whose interface changes whenever its internals do.
+
+Moving files is in scope only when co-change evidence shows the pieces change together. Otherwise it is cosmetic.
+
+## Special Cases
+
+Code that exists for one situation instead of following from how the system works: an `if` for one value, a parameter for one caller, a swallowed exception, a retry or sleep, a disabled or skipped test. Each one is a requirement the design never absorbed.
+
+List them before fixing any. Look for the one ownership fix that makes several of them unnecessary, and record it as one finding with those special cases under it. Do not patch them one by one. Keep the ones the system still needs. The count left is a good measure of progress.
+
 ## Tests, Docs, Deps
 
 - Tests asserting wrapper existence, factory usage, private call order, or deleted abstractions
 - Fixtures for removed machinery
 - Comments explaining an abstraction that should not survive
+- Comments that restate the code, even when phrased as a why. Keep comments about facts outside the code (a proxy limit, a vendor bug). Remove workaround comments together with the workaround the pass removes
 - Docs describing the deleted design as current
 - Dependencies unused, duplicate in purpose, used only by deleted code, obsolete polyfills, deprecated with a safe supported replacement, or replaceable by a trivial platform capability
 

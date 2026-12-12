@@ -87,6 +87,7 @@ Internal layers do not need to re-defend values already validated at a clear bou
 4. Trace flows, then audit for deletion.
    - Per flow: entry point, domain operation, state transitions, validation boundary, persistence, network, protocol mapping, error path, recovery path, user-visible feedback.
    - Find authoritative state versus mirrored state, uncalled or unreachable code, unconsumed exports, duplicate logic, abstractions with one implementation, checks that repeat prior validation, obsolete compatibility layers, machinery serving a hypothetical.
+   - Find hidden and needless coupling and list every special case before fixing any. Group special cases under the one ownership fix that removes them.
    - When the repo has a database, trace schema, migrations, applied-state, and migration support code per [references/migrations.md](references/migrations.md). Keep history still needed by existing databases apart from support code that is obsolete.
    - Check usage before you call anything dead. Record false positives as "checked and kept" with their evidence.
    - Rank candidates by deletion value against behavioral risk. Read [references/deletion-audit.md](references/deletion-audit.md) for the smell catalog, per-finding record, confidence scale, grouping, and line estimate.
@@ -113,7 +114,7 @@ Internal layers do not need to re-defend values already validated at a clear bou
 
 8. Verify against baseline, then re-review for maintainability.
    - Select the applicable final gate or focused checks for changed risks. Avoid commands already covered by an aggregate gate. Inspect the final scoped diff and follow [references/verification.md](references/verification.md).
-   - Second critical pass on your own result: new abstraction that can go, split ownership you introduced, one-caller wrapper, one-implementation interface, duplicated state, impossible branch, config that never varies, leaked lifecycle, ceremony test, surviving compat layer or placeholder.
+   - Second critical pass on your own result: new abstraction that can go, split ownership you introduced, one-caller wrapper, one-implementation interface, duplicated state, impossible branch, config that never varies, leaked lifecycle, ceremony test, surviving compat layer or placeholder, special case the redesign should have absorbed, import of more volatile code, typical change that still touches several places.
    - Resolve findings now when it is safe. Record the rest.
    - Done: results separated into fixed baseline failures, remaining baseline failures, new failures, and manual checks still owed.
 
