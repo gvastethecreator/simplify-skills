@@ -75,7 +75,7 @@ Internal layers do not need to re-defend values already validated at a clear bou
 
 2. Map product and ownership.
    - Product purpose, main user flows, entry points, routes and how they are mounted, runtime targets, packages, public APIs, dependencies, state and persistence owners, database schema source and migration runner, UI entry points, design tokens, tests, build, CI, scripts, docs, ADRs, open issues touching the area.
-   - For a large repo, use an existing current code map or search entry points, imports, callers, tests and configuration with the repo's search tools. Record each affected flow and its state owner, then read only those paths.
+   - For a large repo, search entry points, imports, callers, tests and configuration with the repo's search tools. Record each affected flow and its state owner, then read only those paths.
    - Which files are authoritative and which only restate them.
    - Done: you can name every real flow and who owns its state.
 

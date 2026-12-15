@@ -14,7 +14,7 @@ Reduce the cost of detecting useful failures. Fewer files or test names alone do
 
 ## 1. Find the cost and the contract
 
-- Inspect Git state, project rules, test scripts, CI configuration, and the affected tests with their production callers. Follow an existing current code map when the repo requires it.
+- Inspect Git state, project rules, test scripts, CI configuration, and the affected tests with their production callers.
 - Use existing logs and timings first. Identify duplicated commands, slow setup, unreliable tests, and assertions that churn with internal refactors. Do not start with a full-suite or coverage run merely to obtain a baseline.
 - For a small project, start with its main behavior and reported problems. Use a short candidate list; no new scoring system, dashboard, coverage campaign, or test framework.
 - Separate required release/CI gates from habitual local commands. Keep mandatory gates unless the user authorized changing that policy.
